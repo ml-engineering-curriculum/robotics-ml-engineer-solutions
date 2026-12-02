@@ -1,0 +1,3 @@
+# mod-102-robot-kinematics-dynamics-control-foundations/exercise-06 (Moveit Manipulation Planning Recipe) — Solution
+
+> Scaffolded by `aicg org execute-plan`. The reference solution lands here on the next autonomous cycle.
