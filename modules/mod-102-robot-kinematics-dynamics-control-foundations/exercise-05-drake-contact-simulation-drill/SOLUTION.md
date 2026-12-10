@@ -93,7 +93,7 @@ from pydrake.geometry import (
 from pydrake.math import RigidTransform, RotationMatrix
 from pydrake.multibody.parsing import Parser
 from pydrake.multibody.plant import (
-    AddMultibodyPlantSceneGraph,
+    AddMultibodyPlant,
     ContactModel,
     MultibodyPlant,
     MultibodyPlantConfig,
@@ -149,7 +149,11 @@ def build_station(contact_model: ContactModel,
         discrete_contact_approximation="sap",
     )
     builder = DiagramBuilder()
-    plant, scene_graph = AddMultibodyPlantSceneGraph(builder, config)
+    # AddMultibodyPlantSceneGraph's second argument is either an existing
+    # plant or a numeric time step; it rejects a MultibodyPlantConfig. Use
+    # AddMultibodyPlant(config, builder), which is the config-aware builder
+    # that returns a (plant, scene_graph) pair.
+    plant, scene_graph = AddMultibodyPlant(config, builder)
     parser = Parser(plant)
     (arm,) = parser.AddModels(FindResourceOrThrow(ARM_URDF))
     (gripper,) = parser.AddModels(FindResourceOrThrow(WSG_URDF))

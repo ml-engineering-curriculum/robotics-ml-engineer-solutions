@@ -177,9 +177,16 @@ mtc::Task build_pick_task(rclcpp::Node::SharedPtr node) {
   cartesian->setMaxVelocityScalingFactor(0.2);
   cartesian->setMaxAccelerationScalingFactor(0.2);
 
-  // Current state
-  auto current = std::make_unique<mtc::stages::CurrentState>("current state");
-  t.add(std::move(current));
+  // Current state. Keep a raw pointer so the grasp generator can monitor it;
+  // MTC's MonitoringGenerator::init throws InitStageException("no monitored
+  // stage defined") when the pointer is null, which would abort the task
+  // before the first grasp is sampled.
+  mtc::Stage* current_state_ptr = nullptr;
+  {
+    auto current = std::make_unique<mtc::stages::CurrentState>("current state");
+    current_state_ptr = current.get();
+    t.add(std::move(current));
+  }
 
   // Approach
   auto approach = std::make_unique<mtc::stages::Connect>(
@@ -192,7 +199,7 @@ mtc::Task build_pick_task(rclcpp::Node::SharedPtr node) {
   grasp_gen->setAngleDelta(M_PI / 12);
   grasp_gen->setPreGraspPose("open");
   grasp_gen->setGraspPose("close");
-  grasp_gen->setMonitoredStage(nullptr);
+  grasp_gen->setMonitoredStage(current_state_ptr);
 
   auto ik = std::make_unique<mtc::stages::ComputeIK>("grasp IK", std::move(grasp_gen));
   ik->setMaxIKSolutions(32);

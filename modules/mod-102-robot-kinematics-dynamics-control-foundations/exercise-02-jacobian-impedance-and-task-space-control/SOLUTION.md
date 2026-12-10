@@ -155,8 +155,12 @@ def cartesian_impedance_torque(
     A_reg = A + 1e-6 * np.eye(6)
     Lambda = np.linalg.inv(A_reg)
 
-    # Cartesian PD force
-    F_task = Lambda @ (gains.kp * err + gains.kd * verr)
+    # Cartesian PD force (wrench units: N for linear, Nm for rotational).
+    # Applying Lambda here would re-scale the physical stiffness and break the
+    # F_ext / kp steady-state offset documented in section 2.3; Lambda only
+    # multiplies desired-acceleration feedforward, which is zero for a static
+    # setpoint.
+    F_task = gains.kp * err + gains.kd * verr
 
     # Dynamically-consistent pseudoinverse and null-space projector
     J_dyn_pinv = Minv_Jt @ Lambda                                   # nv x 6
@@ -178,12 +182,21 @@ def forward_dynamics(model, data, q, v, tau, f_ext_frame=None):
     if f_ext_frame is None:
         a = pin.aba(model, data, q, v, tau)
     else:
-        # f_ext_frame: dict frame_id -> pin.Force in LOCAL_WORLD_ALIGNED
+        # f_ext_frame: dict frame_id -> pin.Force in LOCAL_WORLD_ALIGNED.
+        # ABA wants the external wrench expressed in each joint's LOCAL frame,
+        # so we must rotate the world-aligned wrench into the frame's LOCAL
+        # axes with R_world_frame^T before applying the fixed joint-to-frame
+        # placement. Skipping this rotation mis-applies the disturbance along
+        # body-x whenever the EE is rotated relative to the world.
+        pin.forwardKinematics(model, data, q)
         f_list = [pin.Force.Zero() for _ in range(model.njoints)]
-        for fid, F in f_ext_frame.items():
+        for fid, F_lwa in f_ext_frame.items():
+            pin.updateFramePlacement(model, data, fid)
+            R = data.oMf[fid].rotation
+            F_local = pin.Force(R.T @ F_lwa.linear, R.T @ F_lwa.angular)
             jid = model.frames[fid].parent
             iMf = model.frames[fid].placement
-            f_list[jid] = f_list[jid] + iMf.act(F)
+            f_list[jid] = f_list[jid] + iMf.act(F_local)
         a = pin.aba(model, data, q, v, tau, f_list)
     return a
 

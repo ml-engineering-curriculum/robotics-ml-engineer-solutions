@@ -101,6 +101,21 @@ def _clip_to_limits(model: pin.Model, q: np.ndarray) -> np.ndarray:
     return q_clipped
 
 
+def _se3_error_lwa(T_cur: pin.SE3, T_tgt: pin.SE3) -> np.ndarray:
+    """Return the twist that carries ``T_cur`` onto ``T_tgt``, expressed in the
+    ``LOCAL_WORLD_ALIGNED`` frame at ``T_cur`` (same frame as the Jacobian).
+
+    ``pin.log`` returns the twist in the LOCAL (body) frame of its argument,
+    so we rotate the result by ``T_cur.rotation`` to put the linear and
+    angular parts on world-aligned axes.  This keeps the residual and the
+    Jacobian in the same frame; if they diverge (e.g., a 180° z-rotation of
+    the target), ``-J^T err`` ceases to be a descent direction.
+    """
+    twist_local = pin.log(T_cur.actInv(T_tgt)).vector
+    R = T_cur.rotation
+    return np.concatenate([R @ twist_local[:3], R @ twist_local[3:]])
+
+
 def inverse_kinematics(model: pin.Model, data: pin.Data,
                        target: pin.SE3,
                        ee_frame_id: int,
@@ -127,9 +142,9 @@ def inverse_kinematics(model: pin.Model, data: pin.Data,
         pin.updateFramePlacement(model, data, ee_frame_id)
         T_we = data.oMf[ee_frame_id]
 
-        # SE(3) error as a 6-vector twist in LOCAL_WORLD_ALIGNED frame
-        err_se3 = target.actInv(T_we)             # T_target^-1 * T_we
-        err = pin.log(err_se3).vector             # 6-vector (v, w) in body
+        # SE(3) error as a 6-vector twist in LOCAL_WORLD_ALIGNED frame,
+        # matching the Jacobian's reference frame used below.
+        err = _se3_error_lwa(T_we, target)
 
         err_lin = err[:3]
         err_rot = err[3:]
@@ -140,9 +155,10 @@ def inverse_kinematics(model: pin.Model, data: pin.Data,
         pin.computeJointJacobians(model, data, q)
         J = pin.getFrameJacobian(model, data, ee_frame_id, reference)  # 6 x nv
 
-        # Damped least squares
+        # Damped least squares. `err` already points toward the target, so
+        # the step aligns with +J^T err (no sign flip).
         H = J.T @ J + (cfg.damping ** 2) * np.eye(model.nv)
-        dq = -np.linalg.solve(H, J.T @ err)       # minus because we minimize |err|
+        dq = np.linalg.solve(H, J.T @ err)
 
         # Backtracking line search on the SE(3) error norm
         step = cfg.step_init
@@ -154,7 +170,7 @@ def inverse_kinematics(model: pin.Model, data: pin.Data,
             pin.forwardKinematics(model, data, q_try)
             pin.updateFramePlacement(model, data, ee_frame_id)
             T_try = data.oMf[ee_frame_id]
-            err_try = pin.log(target.actInv(T_try)).vector
+            err_try = _se3_error_lwa(T_try, target)
             if np.linalg.norm(err_try) < base:
                 q = q_try
                 break
@@ -234,11 +250,16 @@ if __name__ == "__main__":
   Using the wrong frame here is the most common bug in hand-rolled IK and
   typically manifests as drift that is configuration-dependent rather than
   constant.
-- **Error is `log(T_target^-1 T_we)`.** This is the matrix-log-map of the
-  pose error on $SE(3)$, which is a proper geodesic error: it reduces to the
-  usual position error when rotation is correct and reduces to the axis-angle
-  rotation error when position is correct. Using Euler-angle error instead
-  introduces a gimbal-lock singularity that has nothing to do with the robot.
+- **Error is `log(T_we^-1 T_target)` rotated into world-aligned axes.** The
+  matrix-log on $SE(3)$ gives a proper geodesic error that reduces to the
+  usual position error when rotation is correct and to the axis-angle
+  rotation error when position is correct (Euler-angle error introduces a
+  gimbal-lock singularity unrelated to the robot). `pin.log` returns the
+  twist in the *body* frame of its argument, so we left-multiply its linear
+  and angular parts by `T_we.rotation` to put the residual on the same
+  world-aligned axes as the `LOCAL_WORLD_ALIGNED` Jacobian. Without that
+  rotation, a 180° yaw of the target makes `-J^T err` point away from the
+  target along world $x$ and the solver diverges.
 - **Damped least squares.** The pseudoinverse $J^+$ blows up at singularities.
   DLS replaces $J^+ = (J^\top J)^{-1} J^\top$ with $(J^\top J + \lambda^2 I)^{-1} J^\top$,
   which trades exact feasibility near singularities for numerical stability.
@@ -269,8 +290,11 @@ if __name__ == "__main__":
   $\mathcal{V} = J(\theta)\dot\theta$. At singularities $J$ drops rank and
   DLS lets the solver "give up" on the lost direction gracefully.
 - The log-map error uses $\log : SE(3) \to \mathfrak{se}(3)$. The 6-vector
-  returned by `pin.log(...).vector` is exactly the twist that, integrated for
-  one second, would carry $T_\text{we}$ onto $T_\text{target}$.
+  returned by `pin.log(T_\text{we}^{-1} T_\text{target}).vector` is exactly the
+  twist that, integrated for one second in the EE *body* frame, would carry
+  $T_\text{we}$ onto $T_\text{target}$. Rotating the linear and angular parts
+  by $R_\text{we}$ re-expresses that same twist in the `LOCAL_WORLD_ALIGNED`
+  axes used by the Jacobian.
 
 ### 2.4 Required artifact: short analysis section (paste into submission)
 
