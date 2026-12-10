@@ -52,8 +52,7 @@ $$
 The cost minimizes:
 
 $$
-J = \sum_{k=0}^{N-1} \big( \| e_k \|^2_{Q_e} + \|u_k\|^2_{R} + \|\dot q_k\|^2_{Q_v} \big)
-  + \| e_N \|^2_{Q_N}
+J = \sum_{k=0}^{N-1} \big( \| e_k \|^2_{Q_e} + \|u_k\|^2_{R} + \|\dot q_k\|^2_{Q_v} \big) + \| e_N \|^2_{Q_N}
 $$
 
 with $e_k = \log\big(T^{-1}_\text{target} T_\text{ee}(q_k)\big)$.
