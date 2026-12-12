@@ -6,3 +6,4 @@
 |---|---|---|---|
 | 2026-12-09 | `fill-mod-102-robot-kinematics-dynamics-control-foundations-solutions` | `mod-102-robot-kinematics-dynamics-control-foundations` | Fill mod-102-robot-kinematics-dynamics-control-foundations module exercise solutions |
 | 2026-12-10 | `fill-mod-103-robotics-perception-and-state-estimation-solutions` | `mod-103-robotics-perception-and-state-estimation` | Fill mod-103-robotics-perception-and-state-estimation module exercise solutions |
+| 2026-12-11 | `fill-mod-104-ros2-and-robotics-simulation-stack-solutions` | `mod-104-ros2-and-robotics-simulation-stack` | Fill mod-104-ros2-and-robotics-simulation-stack module exercise solutions |
