@@ -420,22 +420,64 @@ def validate_parquet(path: Path) -> dict:
     }
 
 
-def manifest(root: Path) -> dict:
-    mani = {}
-    for p in sorted(root.rglob("*.parquet")):
-        mani[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
-    (root / "MANIFEST.sha256").write_text(json.dumps(mani, indent=2))
+def _hash_parquets(root: Path) -> dict:
+    return {
+        str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(root.rglob("*.parquet"))
+    }
+
+
+def write_manifest(root: Path) -> dict:
+    """Create the trusted manifest. Call once after a clean ingest.
+
+    Refuses to overwrite an existing manifest so a later byte edit
+    cannot launder itself into the baseline — rotate the manifest
+    explicitly (delete + rewrite) when a legitimate re-ingest occurs.
+    """
+    mani_path = root / "MANIFEST.sha256"
+    if mani_path.exists():
+        raise FileExistsError(
+            f"{mani_path} already exists; refusing to overwrite the "
+            "trusted baseline. Delete it explicitly to re-bless."
+        )
+    mani = _hash_parquets(root)
+    mani_path.write_text(json.dumps(mani, indent=2))
     return mani
+
+
+def verify_manifest(root: Path) -> list[str]:
+    """Compare current SHA-256s against the committed manifest.
+
+    Returns one issue per added / removed / mismatched file. The
+    manifest on disk is never rewritten here — tampered bytes must
+    surface as a diff, not be silently re-blessed.
+    """
+    mani_path = root / "MANIFEST.sha256"
+    if not mani_path.exists():
+        return [f"missing manifest: {mani_path}"]
+    expected = json.loads(mani_path.read_text())
+    actual = _hash_parquets(root)
+    issues = []
+    for rel, sha in expected.items():
+        if rel not in actual:
+            issues.append(f"missing file vs manifest: {rel}")
+        elif actual[rel] != sha:
+            issues.append(f"sha mismatch vs manifest: {rel}")
+    for rel in actual.keys() - expected.keys():
+        issues.append(f"extra file not in manifest: {rel}")
+    return issues
 
 
 def qa_report(root: Path, out: Path) -> None:
     rows = [validate_parquet(p) for p in sorted(root.rglob("frames.parquet"))]
-    manifest(root)
+    manifest_issues = verify_manifest(root)
     out.write_text(json.dumps({
         "root": str(root),
         "n_episodes": len(rows),
         "n_ok": sum(1 for r in rows if r["ok"]),
         "issues_per_episode": rows,
+        "manifest_issues": manifest_issues,
+        "manifest_ok": not manifest_issues,
     }, indent=2))
 ```
 
@@ -450,6 +492,11 @@ Design decisions:
   of the two action columns; a row with neither is unusable.
 - **Manifest + QA report are deterministic artifacts.** Committed
   alongside the ingested data.
+- **Write once, verify thereafter.** `write_manifest` is the only
+  path that writes `MANIFEST.sha256`, and it refuses to overwrite
+  an existing baseline; `qa_report` calls `verify_manifest`, which
+  only compares. A byte edit therefore surfaces as a QA diff
+  instead of being silently re-blessed as the new baseline.
 
 ### 2.6 Governance appendix
 

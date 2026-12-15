@@ -181,8 +181,12 @@ def act_loss(pred_actions: torch.Tensor,   # [B, k, action_dim]
              logvar: torch.Tensor,         # [B, latent_dim]
              kl_weight: float = 10.0) -> dict:
     # Mask padded timesteps so the regression loss is unbiased on
-    # chunks that overrun the episode end.
-    mask = (~is_pad).float().unsqueeze(-1)
+    # chunks that overrun the episode end. Expand the mask across
+    # the action dimension so the denominator counts every scalar
+    # entry that contributes to the numerator (otherwise unit error
+    # in every coordinate yields `action_dim` instead of 1 and the
+    # regression/KL balance drifts by that factor).
+    mask = (~is_pad).float().unsqueeze(-1).expand_as(pred_actions)
     l1 = (F.l1_loss(pred_actions, gt_actions, reduction="none") * mask).sum() / mask.sum().clamp(min=1.0)
     kl = -0.5 * (1 + logvar - mu.pow(2) - logvar.exp()).sum(dim=-1).mean()
     return {"loss": l1 + kl_weight * kl, "l1": l1, "kl": kl}

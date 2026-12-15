@@ -331,13 +331,13 @@ def main():
     log = {"iters": []}
     for i in range(args.n_iters):
         beta = args.beta0 * (args.beta_decay ** i)
-        info = train_supervised(policy, obs, act, steps=args.steps_per_iter,
-                                seed=args.seed + i)
         new_obs, new_act = rollout_mixed(env, policy, expert_fn, beta,
                                          n_steps=args.pairs_per_iter,
                                          seed=args.seed + 1000 * (i + 1))
         obs = torch.cat([obs, torch.as_tensor(new_obs)], dim=0)
         act = torch.cat([act, torch.as_tensor(new_act)], dim=0)
+        info = train_supervised(policy, obs, act, steps=args.steps_per_iter,
+                                seed=args.seed + i)
         log["iters"].append({
             "iter": i, "beta": beta, "dataset_size": obs.shape[0],
             "final_loss": info["losses"][-1],

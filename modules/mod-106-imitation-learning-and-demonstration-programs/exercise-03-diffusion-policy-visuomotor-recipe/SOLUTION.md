@@ -262,7 +262,12 @@ class DiffusionPolicyController:
                 self.obs_buf.append(obs)
         if not self.act_queue:
             plan = self._plan()
-            self.act_queue = list(plan[:self.n_action])
+            # Section 2.2 sets action `delta_timestamps` to start at
+            # offset `-0.1`, so `plan[0]` is the previous timestep's
+            # action and `plan[1]` is the action to execute next.
+            # Skip index 0 so the executed chunk is not shifted one
+            # control step into the past at every replanning boundary.
+            self.act_queue = list(plan[1:1 + self.n_action])
         return self.act_queue.pop(0)
 ```
 
