@@ -14,7 +14,7 @@ practitioners pull from in 2026 are:
   (3 cams) + depth + language task strings. Released in 2024.
 - **BridgeData V2** — ~60k episodes across 24 environments on a
   WidowX arm; strong coverage of kitchen and tabletop tasks; RGB
-  + language.
+  and language.
 - **RoboSet** — ~98k episodes across 12 skills × 38 objects on a
   Franka Panda, collected with a mix of teleop and kinesthetic
   demonstration.
