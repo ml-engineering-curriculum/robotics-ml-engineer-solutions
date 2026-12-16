@@ -137,8 +137,8 @@ Design decisions the rubric grades:
   A high-return policy that violates joint limits should fail the
   sweep. This is the single most important discipline for LLM-
   generated rewards.
-- **LLM provenance logged.** Prompt hash, response hash, model name
-  + version, token count per call, total cost. Rewards without
+- **LLM provenance logged.** Prompt hash, response hash, model name,
+  model version, token count per call, total cost. Rewards without
   provenance are not shipped.
 - **Deterministic seeds for the PPO evaluator.** Variance in
   evaluator seeds swamps the signal across reward candidates.

@@ -134,7 +134,7 @@ decisions. Every row below is a *rubric row*.
 | Starting random steps (SAC/TD3) | 10 000 | Standard warm-up |
 | Target update rate τ (SAC/TD3) | 0.005 | Standard |
 | PPO clip ε | 0.2 | Paper default |
-| SAC entropy target | `-|A| = -8` | Haarnoja et al. 2018b default |
+| SAC entropy target | `-\|A\| = -8` | Haarnoja et al. 2018b default |
 | TD3 policy noise σ, clip c | 0.2, 0.5 | Paper defaults |
 | TD3 policy delay | every 2 critic updates | Paper default |
 | Wall-clock budget | 60 min per seed on a single CPU | Laptop-friendly; swap to GPU and recheck |
@@ -815,7 +815,7 @@ not the absolute value. The decision the report must land on:
 | ≥ 5 seeds per method | ≤ 2 seeds | 3–4 seeds | ≥ 5 seeds |
 | Bootstrap CI reported | Only means | CI on final only | CI + IQM |
 | Both "return at step N" and "steps-to-threshold" reported | Only one | Both but not highlighted | Both; disagreement called out |
-| SAC entropy tuning is automatic | Fixed α, undocumented | Fixed α, documented | `log_alpha` with target entropy `-|A|` |
+| SAC entropy tuning is automatic | Fixed α, undocumented | Fixed α, documented | `log_alpha` with target entropy `-\|A\|` |
 | TD3 twin-critic + delay + smoothing all present | ≤ 1 of 3 | 2 of 3 | 3 of 3, with tests |
 | PPO clip-ε, GAE-λ, advantage-norm all present | ≤ 1 of 3 | 2 of 3 | 3 of 3 |
 | Determinism check run and reported | Not run | Mentioned, no evidence | Reproduced; any drift explained |
