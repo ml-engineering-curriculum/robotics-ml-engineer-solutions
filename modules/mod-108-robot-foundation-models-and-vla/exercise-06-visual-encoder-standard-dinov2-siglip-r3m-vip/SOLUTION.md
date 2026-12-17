@@ -50,7 +50,7 @@ The grader cares about four things:
    its primary dataset (e.g., "Ego4D" or "LVD-142M"), not "a
    large video corpus."
 3. **Probing-not-vibes.** The standard mandates a linear-probe
-   + BC fine-tune evaluation before adoption, with pass
+   plus a BC fine-tune evaluation before adoption, with pass
    thresholds. "DINOv2 feels better" is not a result.
 4. **License and supply-chain awareness.** Each encoder has a
    license (CC-BY-NC for Ego4D-derived weights, Apache 2.0 for
