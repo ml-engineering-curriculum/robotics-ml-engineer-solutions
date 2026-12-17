@@ -10,3 +10,4 @@
 | 2026-12-12 | `fill-mod-105-sim-to-real-and-synthetic-data-programs-solutions` | `mod-105-sim-to-real-and-synthetic-data-programs` | Fill mod-105-sim-to-real-and-synthetic-data-programs module exercise solutions |
 | 2026-12-14 | `fill-mod-106-imitation-learning-and-demonstration-programs-solutions` | `mod-106-imitation-learning-and-demonstration-programs` | Fill mod-106-imitation-learning-and-demonstration-programs module exercise solutions |
 | 2026-12-16 | `fill-mod-107-reinforcement-learning-for-robots-solutions` | `mod-107-reinforcement-learning-for-robots` | Fill mod-107-reinforcement-learning-for-robots module exercise solutions |
+| 2026-12-17 | `fill-mod-108-robot-foundation-models-and-vla-solutions` | `mod-108-robot-foundation-models-and-vla` | Fill mod-108-robot-foundation-models-and-vla module exercise solutions |
