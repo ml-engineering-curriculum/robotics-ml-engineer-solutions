@@ -105,7 +105,7 @@ Normative references drawn on below:
 
 | Axis | SayCan (2022) | Code-as-Policies (2022) | ReKep (2024) |
 |---|---|---|---|
-| Grounding mechanism | Affordance score: `p_affordance(skill | state)` from a learned value function, multiplied by `p_LLM(skill | instruction)` | Executable primitive API: the LLM emits Python that calls `get_obj_pos`, `move_to_pos`, etc.; grounding is the API's semantics | VLM (GPT-4o) emits keypoints on objects; relational SE(3) constraints over keypoints are solved by nonlinear optimizer |
+| Grounding mechanism | Affordance score: `p_affordance(skill \| state)` from a learned value function, multiplied by `p_LLM(skill \| instruction)` | Executable primitive API: the LLM emits Python that calls `get_obj_pos`, `move_to_pos`, etc.; grounding is the API's semantics | VLM (GPT-4o) emits keypoints on objects; relational SE(3) constraints over keypoints are solved by nonlinear optimizer |
 | Skill / action vocabulary | Fixed library of pretrained skills (pick, place, go to) | Open vocabulary via code; constrained by the API surface | Open vocabulary via (keypoint, constraint) composition |
 | LLM output format | Natural-language skill name, scored | Python code (callable) | Constraint-graph specification (sub-goals + keypoint relations) |
 | Scene representation | Image + text instruction; the affordance model sees the image | Image → labelled objects → named Python variables | Image → VLM → keypoints with IDs and semantic labels |
