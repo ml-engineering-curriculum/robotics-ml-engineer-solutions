@@ -593,8 +593,8 @@ Named risks:
 | No direct quotation of regulation text | Long block quotes | A few quoted phrases | Pure paraphrase with inline article citations |
 
 **Pass threshold:** 18 / 24, with **no 0** on the "article cited
-for each obligation," "AI Act high-risk classification via Art 6(1)
-+ Annex I," and "Art 14 human-oversight in hardware" rows.
+for each obligation," "AI Act high-risk classification via Art
+6(1) + Annex I," and "Art 14 human-oversight in hardware" rows.
 
 ## 5. Common mistakes
 

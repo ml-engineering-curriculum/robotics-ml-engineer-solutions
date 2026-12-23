@@ -676,8 +676,8 @@ freely downloadable — cited by number and title):
 Tooling the safety case relies on:
 
 - IFA SISTEMA — ISO 13849-1 calculation tool (free from DGUV,
-  used industry-wide to compute PL from Category + MTTF_d + DC
-  + CCF).
+  used industry-wide to compute PL from Category + MTTF_d + DC +
+  CCF).
   <https://www.dguv.de/ifa/praxishilfen/practical-solutions-machine-safety/software-sistema/index.jsp>
 
 ML / AI governance:
