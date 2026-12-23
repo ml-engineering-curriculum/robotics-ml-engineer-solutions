@@ -134,9 +134,9 @@ engineer know what will actually break on a real robot, and
 can they instrument it?
 
 **Deployment & safety discipline.** Transfer-eval contracts,
-risk registers, promotion rubrics, incident command, watchdog
-+ e-stop architecture, regulatory conformity tracking. Does
-the engineer treat shipping as a discipline?
+risk registers, promotion rubrics, incident command,
+watchdog + e-stop architecture, regulatory conformity
+tracking. Does the engineer treat shipping as a discipline?
 
 **Program leadership.** Roadmap authorship, cross-team
 alignment, hiring, running paper-reading cadences, decision
