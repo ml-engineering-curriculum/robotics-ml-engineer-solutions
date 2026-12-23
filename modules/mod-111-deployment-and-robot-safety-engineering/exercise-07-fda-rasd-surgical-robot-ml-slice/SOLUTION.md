@@ -695,6 +695,6 @@ Supporting primary material:
 
 Practitioner example (non-primary, context only):
 
-- VeriSwarm — open-source reference implementations of
-  FDA / ISO / IEC medical-device regulatory artifacts.
-  <!-- needs-research: VeriSwarm project URL and current scope -->
+- VeriSwarm — practitioner-oriented open-source tooling
+  for AI-agent trust and compliance (not medical-device
+  specific). <https://github.com/veriswarm>
