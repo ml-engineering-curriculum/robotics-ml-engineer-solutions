@@ -276,9 +276,9 @@ rows:
     impact_bin: "I3"
     raw_tier: "Critical"
     mitigations:
-      - name: "Promotion rubric (see exercise-05): staged rollout 1 cell -> 3 cells -> fleet, with 2-week hold at each stage"
+      - name: "Staged policy-release procedure (SOP POL-REL-001): 1 cell -> 3 cells -> fleet, with 2-week hold at each stage, gated on a passing transfer-eval contract at each stage"
         status: "deployed"
-        evidence: "promotion-rubric-v1.md"
+        evidence: "SOP POL-REL-001; per-stage contracts per mod-105 ex-06. (Not to be confused with the engineer career rubric in exercise-05.)"
       - name: "Per-cell transfer-eval contract (mod-105 ex-06) for cell-specific cutover"
         status: "deployed"
         evidence: "sim2real-<task>-<cell>-contract files in eval repo"
@@ -291,7 +291,7 @@ rows:
     last_reviewed: "2026-11-01"
     promote_trigger: "any staged rollout skipped OR 2 consecutive cells show > 5 pp regression vs sim baseline"
     demote_trigger: "shadow-mode monitoring (OPS-234) deployed on >= 80% of cells"
-    cross_links: ["ex-01: N1", "ex-03 pack regulator-package change-control", "ex-05 promotion rubric"]
+    cross_links: ["ex-01: N1", "ex-03 pack regulator-package change-control", "SOP POL-REL-001 (staged policy release)"]
     status: "active"
 
   - id: "REG-02"
@@ -714,5 +714,8 @@ observable-triggers, or real-citations.
   module). Rollup feeds the exec brief and the regulator
   package.
 - **[[exercise-05-robotics-ml-engineer-promotion-rubric-authoring]]**
-  (this module). REG-01 (regression after retrain) is the
-  risk the promotion rubric mitigates.
+  (this module). Engineer career rubric (L3–L7); the ML-lead
+  owner of REG-01 is evaluated against its Deployment & Safety
+  Discipline dimension. The staged policy-release procedure
+  that mitigates REG-01 is tracked as SOP POL-REL-001, not in
+  ex-05.

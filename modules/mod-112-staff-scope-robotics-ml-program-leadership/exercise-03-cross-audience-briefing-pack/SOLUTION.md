@@ -129,9 +129,9 @@ deployment:
 
 risk:
   register_rows_touched:
-    - "ex-04/REG-07 — vision-camera DR coverage"
-    - "ex-04/REG-11 — finger-pad wear"
-    - "ex-04/REG-15 — policy supply-chain integrity (OWASP ML06)"
+    - "ex-04/REG-03 — vision-camera DR coverage"
+    - "ex-04/REG-02 — finger-pad wear"
+    - "ex-04/REG-09 — policy supply-chain integrity (OWASP ML06)"
   residual_risk_level: "Low"
 
 references:
@@ -158,17 +158,23 @@ Design decisions:
 Approve go-live for mixed-SKU depalletisation at DC #2, cell 03, on 2026-11-20.
 
 ## One-line answer
-Yes. Passes the pre-committed transfer-eval contract at 91.5% success
-with a Wilson 95% lower bound of 87.4%, against a 90% target.
+Yes for cell 03. Passes the pre-committed cell-03 cutover contract at
+91.5% success with a Wilson 95% lower bound of 87.4%, against the
+contract's 85% lower-bound threshold. This does **not** clear the
+portfolio-level N1 milestone on its own.
 
 ## Why it matters
-Clears the Q4 milestone (Now horizon item N1 on the roadmap).
-Unblocks the Q1 push to DC #3 (Next horizon X2).
+First passing eval of the Q4 cutover pack; **progress toward, not
+clearance of,** Now horizon item N1 on the roadmap (N1 requires
+Wilson lower ≥ 0.90 across both pilot cells for two consecutive
+weeks — this is the first cell and first week). Second pilot cell
+and the second passing week remain before N1 can be declared clear
+and before the Q1 push to DC #3 (Next horizon X2) can unblock.
 
 ## What could go wrong
-- Camera DR coverage underestimates DC #3 (register row REG-07).
+- Camera DR coverage underestimates DC #3 (register row REG-03).
   Mitigation: added to Next-horizon risk tracking.
-- Finger-pad wear is not in sysID (REG-11). Mitigation: weekly
+- Finger-pad wear is not in sysID (REG-02). Mitigation: weekly
   wear inspection, scheduled replacement at 2000 picks.
 
 ## Dollars + time
@@ -274,7 +280,7 @@ voluntary conformance; ANSI/RIA R15.06 adopted.
 ## Mapping to ISO 10218-2:2011
 | Clause | Requirement | Evidence |
 |---|---|---|
-| 5.2 (risk assessment) | Documented risk assessment covering intended use, foreseeable misuse | ex-04 register rows REG-07, REG-11, REG-15; audit 2026-09 |
+| 5.2 (risk assessment) | Documented risk assessment covering intended use, foreseeable misuse | ex-04 register rows REG-03, REG-02, REG-09; audit 2026-09 |
 | 5.10 (integrated manufacturing systems) | Perimeter guarding, safety-rated stop | cell 03 safety audit 2026-09; e-stop meets mod-111 ex-03 architecture |
 | 5.11 (safety-related control system) | Category and performance-level evaluation | watchdog + e-stop PLd per ISO 13849-1 (verify current cell certification before citing) |
 
@@ -286,7 +292,7 @@ that version.)
 ## Mapping to NIST AI RMF
 | Function | Evidence |
 |---|---|
-| Govern | Signoff chain on transfer-eval contract v2.0; promotion rubric (ex-05); roadmap (ex-01) |
+| Govern | Signoff chain on transfer-eval contract v2.0; staged policy-release procedure (SOP POL-REL-001); roadmap (ex-01) |
 | Map | Risk register (ex-04); capability baseline |
 | Measure | Transfer-eval contract execution (mod-105 ex-06); monitoring thresholds in runbook |
 | Manage | Rollback plan SOP RB-001; incident protocol in runbook; weekly operations review |
@@ -301,12 +307,12 @@ policy)
 | ML09 output integrity | Independent sensor counting during eval; monitoring dashboard tracks drift |
 
 ## Change-control reference
-- Policy promotion rubric: mod-112 ex-05
+- Staged policy-release procedure: SOP POL-REL-001 (1 cell → 3 cells → fleet, 2-week hold per stage; see ex-04 REG-01 mitigation. Not the engineer career rubric in ex-05.)
 - Transfer-eval contract: mod-105 ex-06
 - Rollback SOP: RB-001
 
 ## Residual risk
-Low. See risk register rows REG-07, REG-11, REG-15 for ongoing
+Low. See risk register rows REG-03, REG-02, REG-09 for ongoing
 monitoring items.
 
 ## Signoff chain
@@ -406,7 +412,8 @@ a KUKA built-in trajectory follower.
   passed in Q3 (OWASP ML02 / ML06).
 - Threat model: see MITRE ATLAS mapping in the regulator
   package; ATLAS-aligned adversary scenarios tracked in
-  register rows REG-15 and REG-17.
+  register rows REG-09 (supply chain) and REG-04 (poisoned
+  teleop).
 
 ## Open questions
 - Does a VLA fine-tune beat this pipeline on new-SKU bootstrap
@@ -438,7 +445,7 @@ Design decisions:
 | Concept | Deep-dive language | Runbook language | Regulator language | Exec language |
 |---|---|---|---|---|
 | Success rate | 0.915 Wilson 95% [0.874, 0.945] | trailing-100 > 90% | 91.5% against a 90% target | "Hits the bar with margin" |
-| Wilson lower CI | 0.874 | — (operators see trailing-100) | 87.4% lower 95% CI | "Worst case we'll see is ~87%" |
+| Wilson lower CI | 0.874 | — (operators see trailing-100) | 87.4% lower 95% CI | "Our uncertainty on the eval success rate goes down to about 87% under these test conditions; not a guarantee against future distribution shift" |
 | Stop-work trigger | watchdog halts policy | hit e-stop; preserve state | ISO 10218-2 clause 5.11 safety-rated stop | "Robot stops itself" |
 | DR table | mod-105 ex-01 v1.4 | — | "Documented sim randomisation protocol" | — |
 | Rollback | revert to v3.1.4 in 10 minutes | SOP RB-001 | change control reference | "10-minute rollback plan" |
@@ -557,5 +564,8 @@ or no-invented-citations.
   module). Register rows the regulator package traces evidence
   to.
 - **[[exercise-05-robotics-ml-engineer-promotion-rubric-authoring]]**
-  (this module). Promotion rubric is the change-control
-  reference in the regulator package.
+  (this module). Engineer career rubric (L3–L7); the ML and
+  robotics leads who sign the regulator package are evaluated
+  against its Deployment & Safety Discipline dimension. The
+  change-control procedure itself is SOP POL-REL-001, not
+  ex-05.
